@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>RE/MAX Four Seasons — To-Do Équipe</title>
+  <style>
+    :root { --remax-blue: #003da5; --remax-red: #dc1c2e; --bg: #f2f2f7; --card: #ffffff; --text: #1c1c1e; --muted: #6c6c70; --border: #e5e5ea; --radius: 16px; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); padding-bottom: 92px; }
+    header { position: sticky; top: 0; z-index: 20; background: rgba(242,242,247,0.85); backdrop-filter: blur(18px); border-bottom: 1px solid rgba(0,0,0,0.06); padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .balloon { width: 34px; height: 34px; border-radius: 10px; background: linear-gradient(135deg, var(--remax-red) 0%, #ff4757 45%, var(--remax-blue) 46%, #1e5bcc 100%); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 13px; }
+    .brand-title { font-size: 15px; font-weight: 800; color: var(--remax-blue); line-height: 1.1; }
+    .brand-sub { font-size: 11px; color: var(--muted); font-weight: 600; }
+    .actor-btn { background: #fff; border: 1px solid var(--border); border-radius: 999px; padding: 6px 12px; font-size: 12px; font-weight: 600; color: var(--text); cursor: pointer; max-width: 170px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    main { max-width: 680px; margin: 0 auto; padding: 14px 14px 0; }
+    .greeting { background: linear-gradient(135deg, var(--remax-blue), #164ec7); color: #fff; border-radius: 20px; padding: 16px 18px; margin-bottom: 14px; }
+    .greeting h1 { margin: 0 0 4px; font-size: 18px; font-weight: 800; }
+    .greeting p { margin: 0; font-size: 13px; opacity: 0.9; }
+    .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+    .stat-card { background: var(--card); border-radius: 14px; padding: 12px; text-align: center; }
+    .stat-num { font-size: 20px; font-weight: 800; color: var(--remax-blue); }
+    .stat-label { font-size: 11px; color: var(--muted); font-weight: 600; margin-top: 2px; }
+    .section-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: #e5e5ea; padding: 4px; border-radius: 12px; margin-bottom: 12px; }
+    .sec-btn { border: none; background: transparent; padding: 9px; border-radius: 9px; font-size: 13px; font-weight: 700; color: var(--muted); cursor: pointer; }
+    .sec-btn.active { background: #fff; color: var(--remax-blue); box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+    .filters { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; }
+    .chip { border: 1px solid var(--border); background: #fff; color: var(--text); padding: 7px 13px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+    .chip.active { background: var(--remax-blue); color: #fff; border-color: var(--remax-blue); }
+    .task-list { display: flex; flex-direction: column; gap: 10px; }
+    .task-card { background: var(--card); border-radius: var(--radius); padding: 14px; display: flex; align-items: flex-start; gap: 12px; }
+    .task-card.done { opacity: 0.65; }
+    .check { width: 24px; height: 24px; min-width: 24px; border-radius: 50%; border: 2px solid #c7c7cc; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 13px; color: #fff; background: #fff; }
+    .check.checked { background: #34c759; border-color: #34c759; }
+    .task-body { flex: 1; min-width: 0; }
+    .task-title { font-size: 15px; font-weight: 600; line-height: 1.3; margin-bottom: 6px; }
+    .task-card.done .task-title { text-decoration: line-through; color: var(--muted); }
+    .task-meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 11px; color: var(--muted); }
+    .badge { padding: 3px 8px; border-radius: 999px; font-weight: 600; font-size: 11px; }
+    .badge-assignee { background: #e8f0fe; color: var(--remax-blue); }
+    .badge-personal { background: #eafaf1; color: #1e8449; }
+    .badge-high { background: #ffe5e7; color: var(--remax-red); }
+    .badge-normal { background: #f2f2f7; color: #3a3a3c; }
+    .del-btn { border: none; background: transparent; color: #aeaeb2; font-size: 18px; cursor: pointer; padding: 0 4px; }
+    .member-card { background: var(--card); border-radius: var(--radius); padding: 14px; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; }
+    .member-info h3 { margin: 0 0 2px; font-size: 15px; }
+    .member-info span { font-size: 12px; color: var(--muted); }
+    .member-count { background: #e8f0fe; color: var(--remax-blue); font-weight: 800; font-size: 12px; padding: 6px 10px; border-radius: 999px; }
+    .log-item { background: var(--card); border-radius: 12px; padding: 12px 14px; margin-bottom: 8px; font-size: 13px; }
+    .log-time { font-size: 11px; color: var(--muted); margin-top: 3px; }
+    .fab { position: fixed; right: 18px; bottom: 82px; width: 56px; height: 56px; border-radius: 50%; border: none; background: var(--remax-red); color: #fff; font-size: 30px; cursor: pointer; z-index: 25; }
+    nav { position: fixed; bottom: 0; left: 0; right: 0; background: rgba(255,255,255,0.92); backdrop-filter: blur(18px); border-top: 1px solid rgba(0,0,0,0.08); display: flex; justify-content: space-around; padding: 8px 0 18px; z-index: 20; }
+    .tab-btn { border: none; background: transparent; display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 11px; font-weight: 600; color: var(--muted); cursor: pointer; width: 33%; }
+    .tab-btn.active { color: var(--remax-blue); }
+    .tab-icon { font-size: 20px; }
+    .overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.35); display: none; align-items: flex-end; z-index: 50; }
+    .overlay.open { display: flex; }
+    .sheet { background: #fff; width: 100%; max-width: 680px; margin: 0 auto; border-radius: 22px 22px 0 0; padding: 18px 18px 28px; }
+    .sheet h2 { margin: 0 0 14px; font-size: 18px; color: var(--remax-blue); }
+    .sheet label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin: 10px 0 5px; }
+    .sheet input, .sheet select { width: 100%; padding: 12px; border-radius: 12px; border: 1px solid var(--border); font-size: 15px; background: #f9f9fb; }
+    .sheet-actions { display: flex; gap: 10px; margin-top: 16px; }
+    .btn-primary { flex: 1; border: none; border-radius: 12px; padding: 13px; font-size: 15px; font-weight: 700; background: var(--remax-blue); color: #fff; cursor: pointer; }
+    .btn-cancel { border: none; border-radius: 12px; padding: 13px 16px; font-size: 15px; font-weight: 600; background: var(--bg); color: var(--text); cursor: pointer; }
+    .actor-option { width: 100%; text-align: left; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border); background: #fff; margin-bottom: 8px; font-size: 14px; font-weight: 600; cursor: pointer; }
+    .actor-option.selected { border-color: var(--remax-blue); background: #e8f0fe; color: var(--remax-blue); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="balloon">RM</div>
+      <div>
+        <div class="brand-title">RE/MAX Four Seasons</div>
+        <div class="brand-sub">To-Do Équipe</div>
+      </div>
+    </div>
+    <button class="actor-btn" id="actorBtn" onclick="openActorModal()">🌸🌊 Joumena 🌊🌸</button>
+  </header>
+
+  <main>
+    <div class="greeting">
+      <h1 id="greetingTitle">Bonjour 🌸🌊 Joumena 🌊🌸</h1>
+      <p id="greetingSub">Vue sécurisée : vous voyez uniquement vos tâches autorisées.</p>
+    </div>
+
+    <section id="view-tasks">
+      <div class="stats-row">
+        <div class="stat-card"><div class="stat-num" id="statTotal">0</div><div class="stat-label">Total</div></div>
+        <div class="stat-card"><div class="stat-num" id="statOpen">0</div><div class="stat-label">En cours</div></div>
+        <div class="stat-card"><div class="stat-num" id="statDone">0</div><div class="stat-label">Terminées</div></div>
+      </div>
+
+      <div class="section-switch">
+        <button class="sec-btn active" id="secAssigned" onclick="setSection('assigned')">📌 Assignées</button>
+        <button class="sec-btn" id="secPersonal" onclick="setSection('personal')">📝 Ma To-Do Perso</button>
+      </div>
+
+      <div class="filters">
+        <button class="chip active" data-filter="all" onclick="setFilter('all', this)">Toutes</button>
+        <button class="chip" data-filter="open" onclick="setFilter('open', this)">En cours</button>
+        <button class="chip" data-filter="done" onclick="setFilter('done', this)">Terminées</button>
+        <button class="chip" data-filter="mine" onclick="setFilter('mine', this)">Pour moi</button>
+      </div>
+      <div class="task-list" id="taskList"></div>
+    </section>
+
+    <section id="view-team" style="display:none;"></section>
+    <section id="view-log" style="display:none;"></section>
+  </main>
+
+  <button class="fab" onclick="openAddModal()">+</button>
+
+  <nav>
+    <button class="tab-btn active" onclick="switchTab('tasks', this)"><span class="tab-icon">✅</span>Tâches</button>
+    <button class="tab-btn" onclick="switchTab('team', this)"><span class="tab-icon">👥</span>Équipe</button>
+    <button class="tab-btn" onclick="switchTab('log', this)"><span class="tab-icon">📊</span>Suivi</button>
+  </nav>
+
+  <div class="overlay" id="addModal">
+    <div class="sheet">
+      <h2 id="addModalTitle">Nouvelle tâche</h2>
+      <label>Catégorie</label>
+      <select id="taskTypeInput" onchange="toggleAssigneeField()">
+        <option value="assigned">📌 Tâche assignée</option>
+        <option value="personal">📝 Ma To-Do personnelle</option>
+      </select>
+      <label>Titre de la tâche</label>
+      <input id="taskTitleInput" type="text" placeholder="Ex: Rappeler le client pour la villa..." />
+      <div id="assigneeGroup">
+        <label>Assignée à</label>
+        <select id="taskAssigneeInput"></select>
+      </div>
+      <label>Priorité</label>
+      <select id="taskPriorityInput">
+        <option value="Normale">Normale</option>
+        <option value="Urgente">Urgente 🔥</option>
+      </select>
+      <div class="sheet-actions">
+        <button class="btn-cancel" onclick="closeAddModal()">Annuler</button>
+        <button class="btn-primary" onclick="addTask()">Ajouter</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay" id="actorModal">
+    <div class="sheet">
+      <h2>Qui utilise l'app ?</h2>
+      <div id="actorList"></div>
+      <div class="sheet-actions">
+        <button class="btn-cancel" style="width:100%" onclick="closeActorModal()">Fermer</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const MNIF = 'Mohamed Mnif';
+    const JOUMENA = '🌸🌊 Joumena 🌊🌸';
+
+    const TEAM = [
+      { id: 'mohamed', name: MNIF, role: 'Managing Director', isManager: true },
+      { id: 'joumena', name: JOUMENA, role: 'Coordinatrice', isManager: true },
+      { id: 'rim', name: 'Rim Benabdelsamii', role: 'Conseillère en immobilier', isManager: false },
+      { id: 'siwar', name: 'Siwar Bouraoui', role: 'Conseillère en immobilier', isManager: false },
+      { id: 'mhamad', name: 'Mhamad Bousnina', role: 'Conseiller en immobilier', isManager: false },
+      { id: 'malek', name: 'Malek Kchaou', role: 'Conseiller en immobilier', isManager: false }
+    ];
+
+    const SEED_TASKS = [
+      { id: '1', type: 'assigned', title: 'Valider le rapport quotidien d’activité', assignee: MNIF, createdBy: JOUMENA, priority: 'Urgente', done: false, updatedBy: JOUMENA },
+      { id: '2', type: 'assigned', title: 'Préparer le dossier de signature client', assignee: 'Rim Benabdelsamii', createdBy: JOUMENA, priority: 'Urgente', done: false, updatedBy: JOUMENA },
+      { id: '3', type: 'assigned', title: 'Mettre à jour les annonces de la semaine', assignee: 'Siwar Bouraoui', createdBy: MNIF, priority: 'Normale', done: false, updatedBy: MNIF },
+      { id: '4', type: 'assigned', title: 'Relancer les leads digitaux qualifiés', assignee: 'Mhamad Bousnina', createdBy: MNIF, priority: 'Normale', done: true, updatedBy: 'Mhamad Bousnina' },
+      { id: '5', type: 'personal', title: 'Organiser mes appels de prospection du matin', assignee: 'Rim Benabdelsamii', createdBy: 'Rim Benabdelsamii', priority: 'Normale', done: false, updatedBy: 'Rim Benabdelsamii' }
+    ];
+
+    let tasks = JSON.parse(localStorage.getItem('remax_fs_tasks_v3') || 'null') || SEED_TASKS;
+    let logs = JSON.parse(localStorage.getItem('remax_fs_logs_v3') || '[]');
+    let currentActor = localStorage.getItem('remax_fs_actor_v3') || JOUMENA;
+    let currentSection = 'assigned';
+    let currentFilter = 'all';
+
+    function isManager(name) {
+      return name === MNIF || name === JOUMENA;
+    }
+
+    function isAdvisor(name) {
+      return !isManager(name);
+    }
+
+    function canViewTask(task, viewer) {
+      const type = task.type || 'assigned';
+      if (type === 'personal') {
+        return task.createdBy === viewer;
+      }
+
+      if (viewer === JOUMENA) {
+        // Tout ce qu'elle a créé/assigné, tout ce qui lui est assigné,
+        // tout ce que Mnif a assigné à tout le monde, et tout ce que les gens se sont assigné entre eux (y compris Mnif)
+        const joumenaAssignedToAdvisor = task.createdBy === JOUMENA && isAdvisor(task.assignee);
+        const mnifAssignedToEveryone = task.createdBy === MNIF;
+        const involvesJoumena = task.createdBy === JOUMENA || task.assignee === JOUMENA;
+        const peerOrSelfAssigned = isAdvisor(task.createdBy) || (task.createdBy === task.assignee);
+        return joumenaAssignedToAdvisor || mnifAssignedToEveryone || involvesJoumena || peerOrSelfAssigned;
+      }
+
+      if (viewer === MNIF) {
+        // Tâches assignées par Mnif, assignées à Mnif, ou assignées par Joumena à Mnif
+        // Exclut ce que Joumena assigne aux conseillers
+        const joumenaAssignedToAdvisor = task.createdBy === JOUMENA && isAdvisor(task.assignee);
+        if (joumenaAssignedToAdvisor) return false;
+        return task.createdBy === MNIF || task.assignee === MNIF;
+      }
+
+      // Conseillers : leurs tâches assignées ou créées par eux
+      return task.assignee === viewer || task.createdBy === viewer;
+    }
+
+    function save() {
+      localStorage.setItem('remax_fs_tasks_v3', JSON.stringify(tasks));
+      localStorage.setItem('remax_fs_logs_v3', JSON.stringify(logs));
+      localStorage.setItem('remax_fs_actor_v3', currentActor);
+    }
+
+    function addLog(text, taskType, assignee, createdBy) {
+      logs.unshift({
+        text, taskType, assignee, createdBy,
+        time: new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
+      });
+      if (logs.length > 40) logs.pop();
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    function setSection(sec) {
+      currentSection = sec;
+      document.getElementById('secAssigned').classList.toggle('active', sec === 'assigned');
+      document.getElementById('secPersonal').classList.toggle('active', sec === 'personal');
+      render();
+    }
+
+    function render() {
+      document.getElementById('actorBtn').textContent = currentActor;
+      document.getElementById('greetingTitle').textContent = 'Bonjour ' + currentActor;
+
+      const visibleAll = tasks.filter(t => canViewTask(t, currentActor));
+      const visibleInSection = visibleAll.filter(t => (t.type || 'assigned') === currentSection);
+
+      const total = visibleInSection.length;
+      const done = visibleInSection.filter(t => t.done).length;
+      document.getElementById('statTotal').textContent = total;
+      document.getElementById('statOpen').textContent = total - done;
+      document.getElementById('statDone').textContent = done;
+
+      const filtered = visibleInSection.filter(t =>
+        currentFilter === 'open' ? !t.done :
+        currentFilter === 'done' ? t.done :
+        currentFilter === 'mine' ? t.assignee === currentActor : true
+      );
+
+      const list = document.getElementById('taskList');
+      list.innerHTML = filtered.length ? '' : `<p style="text-align:center;color:#6c6c70;padding:20px;">Aucune tâche dans cette section.</p>`;
+      filtered.forEach(t => {
+        const card = document.createElement('div');
+        card.className = 'task-card' + (t.done ? ' done' : '');
+        const originLabel = t.type === 'personal'
+          ? '<span class="badge badge-personal">Perso</span>'
+          : `<span class="badge badge-assignee">De : ${escapeHtml(t.createdBy)}</span><span class="badge badge-assignee">→ ${escapeHtml(t.assignee)}</span>`;
+
+        card.innerHTML = `
+          <div class="check ${t.done ? 'checked' : ''}" onclick="toggleTask('${t.id}')">${t.done ? '✓' : ''}</div>
+          <div class="task-body">
+            <div class="task-title">${escapeHtml(t.title)}</div>
+            <div class="task-meta">
+              ${originLabel}
+              <span class="badge ${t.priority === 'Urgente' ? 'badge-high' : 'badge-normal'}">${t.priority}</span>
+            </div>
+          </div>
+          <button class="del-btn" onclick="deleteTask('${t.id}')">×</button>
+        `;
+        list.appendChild(card);
+      });
+
+      const teamToShow = isManager(currentActor) ? TEAM : TEAM.filter(m => m.name === currentActor);
+      document.getElementById('view-team').innerHTML = teamToShow.map(m => {
+        const openCount = visibleAll.filter(t => t.assignee === m.name && !t.done).length;
+        return `<div class="member-card"><div class="member-info"><h3>${escapeHtml(m.name)}</h3><span>${escapeHtml(m.role)}</span></div><div class="member-count">${openCount} en cours</div></div>`;
+      }).join('');
+
+      const visibleLogs = logs.filter(l => canViewTask({ type: l.taskType, assignee: l.assignee, createdBy: l.createdBy }, currentActor));
+      document.getElementById('view-log').innerHTML = visibleLogs.length
+        ? visibleLogs.map(l => `<div class="log-item">${escapeHtml(l.text)}<div class="log-time">${l.time}</div></div>`).join('')
+        : '<p style="text-align:center;color:#6c6c70;padding:20px;">Aucune activité récente.</p>';
+    }
+
+    function toggleTask(id) {
+      const t = tasks.find(x => x.id === id);
+      if (!t || !canViewTask(t, currentActor)) return;
+      t.done = !t.done;
+      t.updatedBy = currentActor;
+      addLog(`${currentActor} a marqué « ${t.title} » comme ${t.done ? 'terminée' : 'en cours'}.`, t.type, t.assignee, t.createdBy);
+      save(); render();
+    }
+
+    function deleteTask(id) {
+      const t = tasks.find(x => x.id === id);
+      if (!t || !canViewTask(t, currentActor)) return;
+      tasks = tasks.filter(x => x.id !== id);
+      addLog(`${currentActor} a supprimé « ${t.title} ».`, t.type, t.assignee, t.createdBy);
+      save(); render();
+    }
+
+    function setFilter(f, btn) {
+      currentFilter = f;
+      document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+      btn.classList.add('active');
+      render();
+    }
+
+    function switchTab(tab, btn) {
+      document.getElementById('view-tasks').style.display = tab === 'tasks' ? 'block' : 'none';
+      document.getElementById('view-team').style.display = tab === 'team' ? 'block' : 'none';
+      document.getElementById('view-log').style.display = tab === 'log' ? 'block' : 'none';
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    function toggleAssigneeField() {
+      const type = document.getElementById('taskTypeInput').value;
+      const sel = document.getElementById('taskAssigneeInput');
+      const group = document.getElementById('assigneeGroup');
+
+      if (type === 'personal') {
+        group.style.display = 'none';
+        return;
+      }
+
+      group.style.display = 'block';
+      if (isManager(currentActor)) {
+        sel.disabled = false;
+        sel.innerHTML = TEAM.map(m => `<option value="${escapeHtml(m.name)}" ${m.name === currentActor ? 'selected' : ''}>${escapeHtml(m.name)}</option>`).join('');
+      } else {
+        // Les conseillers peuvent s'assigner une tâche à eux-mêmes
+        sel.innerHTML = `<option value="${escapeHtml(currentActor)}" selected>${escapeHtml(currentActor)} (moi-même)</option>`;
+        sel.disabled = true;
+      }
+    }
+
+    function openAddModal() {
+      const typeSel = document.getElementById('taskTypeInput');
+      typeSel.disabled = false;
+      typeSel.value = currentSection;
+      toggleAssigneeField();
+      document.getElementById('addModal').classList.add('open');
+    }
+
+    function closeAddModal() { document.getElementById('addModal').classList.remove('open'); }
+
+    function addTask() {
+      const title = document.getElementById('taskTitleInput').value.trim();
+      if (!title) return;
+      const type = document.getElementById('taskTypeInput').value;
+      const assignee = (type === 'personal' || !isManager(currentActor))
+        ? currentActor
+        : document.getElementById('taskAssigneeInput').value;
+      const priority = document.getElementById('taskPriorityInput').value;
+      tasks.unshift({
+        id: String(Date.now()),
+        type, title, assignee, createdBy: currentActor, priority, done: false, updatedBy: currentActor
+      });
+      addLog(
+        type === 'personal'
+          ? `${currentActor} a ajouté « ${title} » à sa To-Do perso.`
+          : `${currentActor} a assigné « ${title} » à ${assignee}.`,
+        type, assignee, currentActor
+      );
+      document.getElementById('taskTitleInput').value = '';
+      closeAddModal();
+      setSection(type);
+      save(); render();
+    }
+
+    function openActorModal() {
+      document.getElementById('actorList').innerHTML = TEAM.map(m =>
+        `<button class="actor-option ${m.name === currentActor ? 'selected' : ''}" onclick="setActor('${m.name.replace(/'/g, "\\'")}')">${escapeHtml(m.name)} — <span style="font-weight:400;color:#6c6c70">${escapeHtml(m.role)}</span></button>`
+      ).join('');
+      document.getElementById('actorModal').classList.add('open');
+    }
+    function closeActorModal() { document.getElementById('actorModal').classList.remove('open'); }
+    function setActor(name) { currentActor = name; save(); render(); closeActorModal(); }
+    render();
+  </script>
+</body>
+</html>
